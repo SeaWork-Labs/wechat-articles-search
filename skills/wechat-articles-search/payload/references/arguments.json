@@ -1,0 +1,166 @@
+{
+  "method": "POST",
+  "parameters": [
+    {
+      "name": "keyword",
+      "type": "string",
+      "required": true,
+      "descriptionZh": "搜索关键词（1-100 字）",
+      "descriptionEn": "Search keyword (1-100 chars)",
+      "example": "人民日报",
+      "in": "body"
+    },
+    {
+      "name": "business_type",
+      "type": "string",
+      "required": false,
+      "descriptionZh": "垂类字符串键（共 18 个）。**实测有结果**：综合 all / 公众号·服务号·视频号 account / 文章 article / 视频 video / 表情 sticker。其余键（underline / encyclopedia / live_stream / comment / listen / news / photos / book / moments / image / mini_game / weixin_index / ai_search）由微信服务端按账号与地区下发，当前实测恒返回空结果（count=0 + no_more 文案，仍按一次正常调用计费）。当前账号真正可用的 tab 以综合搜索响应里的 categories 为准；传列表外的值直接报错（422）",
+      "descriptionEn": "Vertical key (18 total). **Verified to return data**: all / account / article / video / sticker. The rest (underline / encyclopedia / live_stream / comment / listen / news / photos / book / moments / image / mini_game / weixin_index / ai_search) are gated server-side per account & region and currently always come back empty (count=0 plus a no_more message — still billed as a normal call). Use the `categories` field of an `all` search for the authoritative per-account tab list. Values outside this list are rejected (422)",
+      "example": "account",
+      "in": "body"
+    },
+    {
+      "name": "sort",
+      "type": "integer | string",
+      "required": false,
+      "descriptionZh": "排序（结果页「排序」下拉，综合与各垂类通用）：不限(相关性) default/0 / 最新(发布时间降序) latest/1 / 最热(点赞降序) hot/2，字符串键或整数均可",
+      "descriptionEn": "Sort (result page 'sort' dropdown, common to all verticals): default/0 (relevance) / latest/1 (newest) / hot/2 (most liked); string key or integer",
+      "example": "hot",
+      "in": "body"
+    },
+    {
+      "name": "publish_time",
+      "type": "integer | string",
+      "required": false,
+      "descriptionZh": "发布时间（结果页「时间」下拉，通用）：不限 all/0 / 最近一天 day/1 / 最近七天 week/2 / 最近半年 half_year/3，字符串键或整数均可",
+      "descriptionEn": "Publish time (result page 'time' dropdown, common): all/0 / day/1 / week/2 / half_year/3; string key or integer",
+      "example": "week",
+      "in": "body"
+    },
+    {
+      "name": "offset",
+      "type": "integer",
+      "required": false,
+      "descriptionZh": "首页传 0；翻页请用 cursor（只传 offset 无效，每页都回到第一页）",
+      "descriptionEn": "Pass 0 for the first page; use cursor to paginate (offset alone does not work — it returns the first page every time)",
+      "example": "",
+      "in": "body"
+    },
+    {
+      "name": "cursor",
+      "type": "string | null",
+      "required": false,
+      "descriptionZh": "翻页游标：首页留空；翻页时把上一页响应返回的 cursor 原样传回",
+      "descriptionEn": "Pagination cursor: leave empty for the first page; for the next page pass back the cursor returned in the previous response",
+      "example": "",
+      "in": "body"
+    },
+    {
+      "name": "raw",
+      "type": "boolean",
+      "required": false,
+      "descriptionZh": "True=原始搜索响应；False=精简解析结构",
+      "descriptionEn": "True=raw search response; False=simplified parsed structure",
+      "example": "",
+      "in": "body"
+    }
+  ],
+  "requestBodyRequired": true,
+  "requestBodySchema": {
+    "properties": {
+      "keyword": {
+        "type": "string",
+        "maxLength": 100,
+        "minLength": 1,
+        "title": "Keyword",
+        "description": "搜索关键词（1-100 字）/Search keyword (1-100 chars)",
+        "example": "人民日报"
+      },
+      "business_type": {
+        "type": "string",
+        "enum": [
+          "all",
+          "account",
+          "article",
+          "video",
+          "sticker",
+          "underline",
+          "encyclopedia",
+          "live_stream",
+          "comment",
+          "listen",
+          "news",
+          "photos",
+          "book",
+          "moments",
+          "image",
+          "mini_game",
+          "weixin_index",
+          "ai_search"
+        ],
+        "title": "Business Type",
+        "description": "垂类字符串键（共 18 个）。**实测有结果**：综合 all / 公众号·服务号·视频号 account / 文章 article / 视频 video / 表情 sticker。其余键（underline / encyclopedia / live_stream / comment / listen / news / photos / book / moments / image / mini_game / weixin_index / ai_search）由微信服务端按账号与地区下发，当前实测恒返回空结果（count=0 + no_more 文案，仍按一次正常调用计费）。当前账号真正可用的 tab 以综合搜索响应里的 categories 为准；传列表外的值直接报错（422）/Vertical key (18 total). **Verified to return data**: all / account / article / video / sticker. The rest (underline / encyclopedia / live_stream / comment / listen / news / photos / book / moments / image / mini_game / weixin_index / ai_search) are gated server-side per account & region and currently always come back empty (count=0 plus a no_more message — still billed as a normal call). Use the `categories` field of an `all` search for the authoritative per-account tab list. Values outside this list are rejected (422)",
+        "default": "all",
+        "example": "account"
+      },
+      "sort": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "title": "Sort",
+        "description": "排序（结果页「排序」下拉，综合与各垂类通用）：不限(相关性) default/0 / 最新(发布时间降序) latest/1 / 最热(点赞降序) hot/2，字符串键或整数均可/Sort (result page 'sort' dropdown, common to all verticals): default/0 (relevance) / latest/1 (newest) / hot/2 (most liked); string key or integer",
+        "default": "default",
+        "example": "hot"
+      },
+      "publish_time": {
+        "anyOf": [
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "title": "Publish Time",
+        "description": "发布时间（结果页「时间」下拉，通用）：不限 all/0 / 最近一天 day/1 / 最近七天 week/2 / 最近半年 half_year/3，字符串键或整数均可/Publish time (result page 'time' dropdown, common): all/0 / day/1 / week/2 / half_year/3; string key or integer",
+        "default": "all",
+        "example": "week"
+      },
+      "offset": {
+        "type": "integer",
+        "minimum": 0,
+        "title": "Offset",
+        "description": "首页传 0；翻页请用 cursor（只传 offset 无效，每页都回到第一页）/Pass 0 for the first page; use cursor to paginate (offset alone does not work — it returns the first page every time)",
+        "default": 0
+      },
+      "cursor": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "title": "Cursor",
+        "description": "翻页游标：首页留空；翻页时把上一页响应返回的 cursor 原样传回/Pagination cursor: leave empty for the first page; for the next page pass back the cursor returned in the previous response"
+      },
+      "raw": {
+        "type": "boolean",
+        "title": "Raw",
+        "description": "True=原始搜索响应；False=精简解析结构/True=raw search response; False=simplified parsed structure",
+        "default": true
+      }
+    },
+    "type": "object",
+    "required": [
+      "keyword"
+    ],
+    "title": "FetchSearchRequest"
+  }
+}
